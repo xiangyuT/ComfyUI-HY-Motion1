@@ -64,8 +64,8 @@ class T2MRuntime:
         if force_cpu:
             print(">>> [INFO] CPU mode enabled via HY_MOTION_DEVICE=cpu environment variable")
             self.device_ids = []
-        elif torch.cuda.is_available():
-            all_ids = list(range(torch.cuda.device_count()))
+        elif torch.xpu.is_available():
+            all_ids = list(range(torch.xpu.device_count()))
             self.device_ids = all_ids if device_ids is None else [i for i in device_ids if i in all_ids]
         else:
             self.device_ids = []
@@ -149,7 +149,7 @@ class T2MRuntime:
                     build_text_encoder=not self.skip_text,
                     allow_empty_ckpt=allow_empty_ckpt,
                 )
-                p.to(torch.device(f"cuda:{gid}"))
+                p.to(torch.device(f"xpu:{gid}"))
                 self.pipelines.append(p)
             self._gpu_load = [0] * len(self.pipelines)
 
@@ -310,8 +310,8 @@ class T2MRuntime:
                 )
         finally:
             self._release_pipeline(pi)
-            if torch.cuda.is_available():
-                torch.cuda.empty_cache()
+            if torch.xpu.is_available():
+                torch.xpu.empty_cache()
 
         ts = _now()
         save_data, base_filename = save_visualization_data(
